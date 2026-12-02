@@ -33,30 +33,8 @@ let tokenExpiration = 0;
 
 
 // ========================================
-// IGDB Functions
+// User Sessions Stuff
 // ========================================
-
-// TODO: Retrieve and cache OAuth access token
-
-async function getAccessToken() {
-
-}
-
-
-// TODO: Search IGDB for games
-
-async function searchGames(title) {
-
-}
-
-// TODO: Search IGDB and return JSON results
-
-app.get("/api/search", async (req, res) => {
-
-});
-
-
-// Express Sessions
 
 // TODO: Check if user is logged in
 
@@ -76,6 +54,55 @@ app.post("/login", async (req, res) => {
 app.post("/logout", (req, res) => {
 
 });
+
+
+// ========================================
+// IGDB Functions
+// ========================================
+
+async function getAccessToken() {
+
+    if (accessToken && Date.now() < tokenExpiration) {
+        return accessToken;
+    }
+
+    const url = new URL("https://id.twitch.tv/oauth2/token");
+
+    url.searchParams.set("client_id", clientId);
+    url.searchParams.set("client_secret", clientSecret);
+    url.searchParams.set("grant_type", "client_credentials");
+
+    const response = await fetch(url, {
+        method: "POST"
+    });
+
+    if (!response.ok) {
+        throw new Error(`IGDB authentication failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+
+    accessToken = data.access_token;
+    tokenExpiration = Date.now() + (data.expires_in * 1000);
+
+    return accessToken;
+}
+
+
+// TODO: Search IGDB for games
+
+async function searchGames(title) {
+
+}
+
+// TODO: Search IGDB and return JSON results
+
+app.get("/api/search", async (req, res) => {
+
+});
+
+
+
 
 // ========================================
 // CRUD Ops - Local API
@@ -111,10 +138,35 @@ app.delete("/api/library/:id", async (req, res) => {
 
 // TODO: Page Routs will be implemented here
 
+
+
+// ========================================
+// Temp Testing Functions
+// ========================================
 // Temporary home page
 app.get("/", (req, res) => {
     res.send("Game Vault is under development.");
 });
+
+// Test IGDB Auth
+// getAccessToken()
+//     .then(() => console.log("IGDB authentication successful"))
+//     .catch(error => console.error(error.message));
+
+// Test db
+// async function testDatabase() {
+//     try {
+//         const [rows] = await pool.query("SELECT * FROM games");
+//
+//         console.log("Database connection successful!");
+//         console.table(rows);
+//
+//     } catch (error) {
+//         console.error("Database connection failed:", error.message);
+//     }
+// }
+//
+// testDatabase();
 
 const PORT = process.env.PORT || 3000;
 
