@@ -7,7 +7,8 @@ DROP TABLE IF EXISTS users;
 -- users
 CREATE TABLE users (
   id INT AUTO_INCREMENT PRIMARY KEY,
-  username VARCHAR(50) NOT NULL UNIQUE
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL
 );
 
 -- games
@@ -24,6 +25,7 @@ CREATE TABLE library (
   id INT AUTO_INCREMENT PRIMARY KEY,
   user_id INT NOT NULL,
   game_id INT NOT NULL,
+  status ENUM('Want to Play', 'Playing', 'Played', 'Completed', 'Dropped') NOT NULL DEFAULT 'Want to Play',
   rating TINYINT NULL,
   notes TEXT NULL,
   is_favorite TINYINT(1) NOT NULL DEFAULT 0,
@@ -33,9 +35,12 @@ CREATE TABLE library (
   CONSTRAINT fk_library_game FOREIGN KEY (game_id) REFERENCES games(id) ON DELETE CASCADE
 );
 
--- test data
-INSERT INTO users (username) VALUES
-  ('ariya'), ('michael'), ('anthony'), ('grayson');
+-- test data (every test user's password is: password123)
+INSERT INTO users (username, password_hash) VALUES
+  ('ariya',   '$2b$10$vTkanZQ06fgEQrbtRY.67OdqWzbIigoTsZDrSq9h6vjRf3ugqmo8C'),
+  ('michael', '$2b$10$vTkanZQ06fgEQrbtRY.67OdqWzbIigoTsZDrSq9h6vjRf3ugqmo8C'),
+  ('anthony', '$2b$10$vTkanZQ06fgEQrbtRY.67OdqWzbIigoTsZDrSq9h6vjRf3ugqmo8C'),
+  ('grayson', '$2b$10$vTkanZQ06fgEQrbtRY.67OdqWzbIigoTsZDrSq9h6vjRf3ugqmo8C');
 
 INSERT INTO games (igdb_id, title, cover_url, genre) VALUES
   (119133, 'Elden Ring', NULL, 'Role-playing (RPG)'),
@@ -44,10 +49,9 @@ INSERT INTO games (igdb_id, title, cover_url, genre) VALUES
   (25076, 'Red Dead Redemption 2', NULL, 'Shooter'),
   (112875, 'God of War Ragnarok', NULL, 'Adventure');
 
-INSERT INTO library (user_id, game_id, rating, notes, is_favorite) VALUES
-  (1, 1, 5, 'Best open world I have played.', 1),
-  (1, 4, 4, 'Story is amazing, slow start.', 0),
-  (1, 5, NULL, NULL, 0),
-  (2, 2, 5, 'So many choices.', 1),
-  (3, 3, 4, NULL, 0);
-  
+INSERT INTO library (user_id, game_id, status, rating, notes, is_favorite) VALUES
+  (1, 1, 'Playing', 5, 'Best open world I have played.', 1),
+  (1, 4, 'Completed', 4, 'Story is amazing, slow start.', 0),
+  (1, 5, 'Want to Play', NULL, NULL, 0),
+  (2, 2, 'Playing', 5, 'So many choices.', 1),
+  (3, 3, 'Dropped', 4, NULL, 0); 
