@@ -5,6 +5,9 @@ import "dotenv/config";
 
 const app = express();
 
+const PORT = process.env.PORT || 3000;
+const HOST = process.env.HOST || "0.0.0.0";
+
 app.set("view engine", "ejs");
 app.use(express.static("public"));
 app.use(express.urlencoded({ extended: true }));
@@ -168,8 +171,6 @@ app.get("/", (req, res) => {
 //
 // testDatabase();
 
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, "127.0.0.1", () => {
-    console.log(`Server running on port ${PORT}`);
+app.listen(PORT, HOST, () => {
+    console.log(`Server running on ${HOST}:${PORT}`);
 });
