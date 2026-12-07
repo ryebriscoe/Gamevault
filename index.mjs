@@ -92,20 +92,70 @@ async function getAccessToken() {
 }
 
 
-// TODO: Search IGDB for games
-
+// Search IGDB API for games
 async function searchGames(title) {
+    const token = await getAccessToken();
 
+    const query = `
+        search ${JSON.stringify(title)}; 
+        fields name, cover.url, genres.name, rating_count; 
+        limit 50;`;
+
+    const response = await fetch("https://api.igdb.com/v4/games", {
+        method: "POST",
+        headers: {
+            "Client-ID": clientId,
+            Authorization: `Bearer ${token}`,
+            Accept: "application/json",
+            "Content-Type": "text/plain"
+        },
+        body: query
+    });
+
+    if (!response.ok) {
+        throw new Error(`IGDB search failed: ${response.status}`);
+    }
+
+    // get up to 50 results from IGDB based on name similarity
+    // rank results based on popularity using the number of IGDB user ratings.
+    // return top 10
+    // SIDENOTE: Was thinking of using PopScore primitives but can be implemented later if needed
+    const matches = await response.json();
+
+    const games = matches.sort((a, b) => (b.rating_count ?? 0) - (a.rating_count ?? 0)).slice(0, 10);
+
+    return games.map(game => {
+        const coverUrl = game.cover?.url;
+
+        return {
+            igdb_id: game.id,
+            title: game.name,
+            cover_url: coverUrl?.startsWith("//") ? `https:${coverUrl}` : coverUrl ?? null,
+            genre: game.genres?.[0]?.name ?? null
+        };
+    });
 }
 
-// TODO: Search IGDB and return JSON results
-
+// Search IGDB and return JSON results
 app.get("/api/search", async (req, res) => {
+    const title = typeof req.query.title === "string"
+        ? req.query.title.trim()
+        : "";
 
+    if (title.length < 2 || title.length > 150 || /[\u0000-\u001f\u007f]/.test(title)) {
+        return res.status(400).json({
+            error: "Enter a game title between 2 and 150 characters."
+        });
+    }
+
+    try {
+        const games = await searchGames(title);
+        res.json(games);
+    } catch (error) {
+        console.error("Game search failed:", error.message);
+        res.status(502).json({ error: "Game search is unavailable right now." });
+    }
 });
-
-
-
 
 // ========================================
 // CRUD Ops - Local API
