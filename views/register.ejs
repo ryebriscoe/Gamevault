@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Game Vault | Register</title>
+</head>
+<body>
+    <h1>Register</h1>
+    <% if (registerError) { %>
+        <p><%= registerError %></p>
+    <% } %>
+    <form action="/register" method="POST">
+        <label>Username <input type="text" name="username" minlength="3" maxlength="50" required></label>
+        <label>Password <input type="password" name="password" minlength="8" required></label>
+        <button type="submit">Register</button>
+    </form>
+    <p><a href="/login">Already have an account? Log in</a></p>
+</body>
+</html>

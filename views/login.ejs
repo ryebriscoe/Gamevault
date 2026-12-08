@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <title>Game Vault | Log In</title>
+</head>
+<body>
+    <h1>Log In</h1>
+    <% if (loginError) { %>
+        <p><%= loginError %></p>
+    <% } %>
+    <form action="/login" method="POST">
+        <label>Username <input type="text" name="username" required></label>
+        <label>Password <input type="password" name="password" required></label>
+        <button type="submit">Log In</button>
+    </form>
+    <p><a href="/register">Create an account</a></p>
+</body>
+</html>
