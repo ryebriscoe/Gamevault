@@ -3,8 +3,12 @@
 
 let library = [];
 
+// same order as the status ENUM in the library table
+const statuses = ["Want to Play", "Playing", "Played", "Completed", "Dropped"];
+
 document.addEventListener("DOMContentLoaded", loadLibrary);
 document.querySelector("#genreFilter").addEventListener("change", showLibrary);
+document.querySelector("#statusFilter").addEventListener("change", showLibrary);
 document.querySelector("#favoritesOnly").addEventListener("change", showLibrary);
 document.querySelector("#editForm").addEventListener("submit", saveChanges);
 document.querySelector("#cancelEdit").addEventListener("click", closeEditForm);
@@ -15,7 +19,7 @@ async function loadLibrary() {
   try {
     let response = await fetch("/api/library");
     if (response.status == 401) {
-      message.textContent = "Pick a username first to see your library";
+      message.textContent = "Log in first to see your library";
       return;
     }
     if (!response.ok) {
@@ -29,11 +33,16 @@ async function loadLibrary() {
   }
 
   fillGenreMenu();
+  fillStatusMenus();
 
   // put the filters back the way they were last time
   let savedGenre = localStorage.getItem("genreFilter");
   if (savedGenre && library.some(game => game.genre == savedGenre)) {
     document.querySelector("#genreFilter").value = savedGenre;
+  }
+  let savedStatus = localStorage.getItem("statusFilter");
+  if (statuses.includes(savedStatus)) {
+    document.querySelector("#statusFilter").value = savedStatus;
   }
   document.querySelector("#favoritesOnly").checked = localStorage.getItem("favoritesOnly") == "true";
 
@@ -71,16 +80,41 @@ function fillGenreMenu() {
   }
 }
 
+// status never changes so both dropdowns (filter and edit form) just use the list up top
+function fillStatusMenus() {
+  let filter = document.querySelector("#statusFilter");
+  let editMenu = document.querySelector("#editStatus");
+  filter.textContent = "";
+  editMenu.textContent = "";
+
+  let allOption = document.createElement("option");
+  allOption.value = "";
+  allOption.textContent = "All statuses";
+  filter.appendChild(allOption);
+
+  for (let status of statuses) {
+    let option = document.createElement("option");
+    option.value = status;
+    option.textContent = status;
+    filter.appendChild(option);
+    editMenu.appendChild(option.cloneNode(true));
+  }
+}
+
 function showLibrary() {
   let genre = document.querySelector("#genreFilter").value;
+  let status = document.querySelector("#statusFilter").value;
   let favoritesOnly = document.querySelector("#favoritesOnly").checked;
   let list = document.querySelector("#libraryList");
   let message = document.querySelector("#libraryMessage");
 
   localStorage.setItem("genreFilter", genre);
+  localStorage.setItem("statusFilter", status);
   localStorage.setItem("favoritesOnly", favoritesOnly);
 
-  let shown = library.filter(game => (genre == "" || game.genre == genre) && (!favoritesOnly || game.is_favorite));
+  let shown = library.filter(game => (genre == "" || game.genre == genre)
+    && (status == "" || game.status == status)
+    && (!favoritesOnly || game.is_favorite));
 
   list.textContent = "";
   if (library.length == 0) {
@@ -106,6 +140,10 @@ function makeLibraryCard(game) {
   let name = document.createElement("h3");
   name.textContent = game.is_favorite ? `★ ${game.title}` : game.title;
 
+  let status = document.createElement("p");
+  status.className = "status";
+  status.textContent = game.status || "Want to Play";
+
   let details = document.createElement("p");
   details.textContent = `${game.genre || "Unknown genre"} | Rating: ${game.rating ? game.rating + "/5" : "not rated yet"}`;
 
@@ -129,6 +167,7 @@ function makeLibraryCard(game) {
 
   card.appendChild(cover);
   card.appendChild(name);
+  card.appendChild(status);
   card.appendChild(details);
   card.appendChild(notes);
   card.appendChild(editBtn);
@@ -140,6 +179,7 @@ function makeLibraryCard(game) {
 function openEditForm(game) {
   document.querySelector("#editTitle").textContent = `Editing ${game.title}`;
   document.querySelector("#editId").value = game.id;
+  document.querySelector("#editStatus").value = game.status || "Want to Play";
   document.querySelector("#editRating").value = game.rating || "";
   document.querySelector("#editNotes").value = game.notes || "";
   document.querySelector("#editFavorite").checked = game.is_favorite;
@@ -156,14 +196,22 @@ async function saveChanges(event) {
 
   let error = document.querySelector("#editError");
   let id = document.querySelector("#editId").value;
-  let rating = Number(document.querySelector("#editRating").value);
+  let status = document.querySelector("#editStatus").value;
+  let ratingValue = document.querySelector("#editRating").value;
   let notes = document.querySelector("#editNotes").value.trim();
   let isFavorite = document.querySelector("#editFavorite").checked;
   error.textContent = "";
   error.style.color = "red";
 
-  if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
-    error.textContent = "Pick a rating from 1 to 5";
+  // rating can be left blank now since a Want to Play game hasn't been played yet
+  let rating = ratingValue == "" ? null : Number(ratingValue);
+
+  if (!statuses.includes(status)) {
+    error.textContent = "Pick a status";
+    return;
+  }
+  if (rating != null && (!Number.isInteger(rating) || rating < 1 || rating > 5)) {
+    error.textContent = "Pick a rating from 1 to 5 or leave it blank";
     return;
   }
   if (notes.length > 300) {
@@ -175,7 +223,7 @@ async function saveChanges(event) {
     let response = await fetch(`/api/library/${id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ rating: rating, notes: notes, is_favorite: isFavorite })
+      body: JSON.stringify({ status: status, rating: rating, notes: notes, is_favorite: isFavorite })
     });
     if (!response.ok) {
       throw new Error("update failed");
@@ -187,6 +235,7 @@ async function saveChanges(event) {
 
   // update the copy on the page so we don't have to reload everything
   let game = library.find(entry => entry.id == id);
+  game.status = status;
   game.rating = rating;
   game.notes = notes;
   game.is_favorite = isFavorite;
