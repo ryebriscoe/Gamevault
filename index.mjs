@@ -1,6 +1,7 @@
 import express from "express";
 import mysql from "mysql2/promise";
 import session from "express-session";
+import bcrypt from "bcrypt";
 import "dotenv/config";
 
 const app = express();
@@ -45,10 +46,95 @@ function requireAuth(req, res, next) {
 
 }
 
-// TODO: Find or create user and establish session
 
+
+/* GET login: shows the login page */
+app.get("/login", async (req, res) => {
+    res.render("login", { loginError: "" });
+});
+
+
+/*
+ * POST login: checks the username and password.
+ * If they match, saves the user in the session and goes to "/".
+ * If not, shows "Wrong username or password".
+ */
 app.post("/login", async (req, res) => {
+    let username = (req.body?.username || "").trim();
+    let password = (req.body?.password || "");
+    let passwordHash = "";
 
+    try {
+        let sql = `SELECT id, username, password_hash
+                   FROM users
+                   WHERE username = ?`;
+        const [rows] = await pool.query(sql, [username]);
+        if (rows.length > 0) {
+            passwordHash = rows[0].password_hash;
+        }
+
+        const match = await bcrypt.compare(password, passwordHash);
+
+        if (match) {
+            // New session ID on login
+            req.session.regenerate((err) => {
+                if (err) {
+                    console.error("Session failed:", err.message);
+                    return res.status(500).render("login", { loginError: "Something went wrong, try again" });
+                }
+                req.session.authenticated = true;
+                req.session.userId = rows[0].id;
+                req.session.username = rows[0].username;
+                res.redirect("/");
+            });
+        } else {
+            res.status(401).render("login", { loginError: "Wrong username or password" });
+        }
+
+    } catch (error) {
+        console.error("Login failed:", error.message);
+        res.status(500).render("login", { loginError: "Something went wrong, try again" });
+    }
+});
+
+/* GET register: shows the register page */
+app.get("/register", (req, res) => {
+    res.render("register", { registerError: "" });
+});
+
+/*
+ * POST register: creates a new account.
+ * Checks the input, hashes the password, and saves the user.
+ * Goes to /login on success, or shows an error.
+ */
+app.post("/register", async (req, res) => {
+
+    const username = (req.body?.username || "").trim();
+    const password = req.body?.password || "";
+
+
+    if (username.length < 3 || username.length > 50) {
+        return res.status(400).render("register", { registerError: "Username must be 3 to 50 characters" });
+    }
+    if (password.length < 8) {
+        return res.status(400).render("register", { registerError: "Password must be at least 8 characters" });
+    }
+
+    try {
+
+        const passwordHash = await bcrypt.hash(password, 10);
+        const sql = `INSERT INTO users (username, password_hash) VALUES (?, ?)`;
+        await pool.query(sql, [username, passwordHash]);
+        res.redirect("/login");
+    } catch (error) {
+
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.status(409).render("register", { registerError: "Username already taken" });
+        }
+
+        console.error("Register failed:", error.message);
+        res.status(500).render("register", { registerError: "Something went wrong, try again" });
+    }
 });
 
 
