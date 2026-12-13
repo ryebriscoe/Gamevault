@@ -40,10 +40,16 @@ let tokenExpiration = 0;
 // User Sessions Stuff
 // ========================================
 
-// TODO: Check if user is logged in
-
+// requireAuth : let's request pass if someone is logged
+// 401 status if not logged in
 function requireAuth(req, res, next) {
-
+    if (req.session.authenticated) {
+        return next();
+    }
+    if (req.path.startsWith("/api/")) {
+        return res.status(401).json({ error: "Login required" });
+    }
+    res.redirect("/login");
 }
 
 
@@ -138,10 +144,16 @@ app.post("/register", async (req, res) => {
 });
 
 
-// TODO: Destroy user session
 
+// Logout route, clears the session and sends to login page
 app.post("/logout", (req, res) => {
-
+    req.session.destroy((err) => {
+        if (err) {
+            console.error("Logout failed:", err.message);
+        }
+        res.clearCookie("connect.sid");
+        res.redirect("/login");
+    });
 });
 
 
@@ -248,25 +260,25 @@ app.get("/api/search", async (req, res) => {
 // ========================================
 
 // READ: Retrieve user's saved games
-app.get("/api/library", async (req, res) => {
+app.get("/api/library", requireAuth, async (req, res) => {
 
 });
 
 
 // CREATE: Add game to user's library
-app.post("/api/library", async (req, res) => {
+app.post("/api/library", requireAuth, async (req, res) => {
 
 });
 
 
 // UPDATE: Modify rating, notes, favorite status
-app.put("/api/library/:id", async (req, res) => {
+app.put("/api/library/:id", requireAuth, async (req, res) => {
 
 });
 
 
 // DELETE: Remove game from user's library
-app.delete("/api/library/:id", async (req, res) => {
+app.delete("/api/library/:id", requireAuth, async (req, res) => {
 
 });
 
