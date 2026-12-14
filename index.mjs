@@ -35,7 +35,6 @@ const clientSecret = process.env.IGDB_CLIENT_SECRET;
 let accessToken = null;
 let tokenExpiration = 0;
 
-
 // ========================================
 // User Sessions Stuff
 // ========================================
@@ -52,13 +51,10 @@ function requireAuth(req, res, next) {
     res.redirect("/login");
 }
 
-
-
 /* GET login: shows the login page */
 app.get("/login", async (req, res) => {
     res.render("login", { loginError: "" });
 });
-
 
 /*
  * POST login: checks the username and password.
@@ -143,8 +139,6 @@ app.post("/register", async (req, res) => {
     }
 });
 
-
-
 // Logout route, clears the session and sends to login page
 app.post("/logout", (req, res) => {
     req.session.destroy((err) => {
@@ -155,7 +149,6 @@ app.post("/logout", (req, res) => {
         res.redirect("/login");
     });
 });
-
 
 // ========================================
 // IGDB Functions
@@ -188,7 +181,6 @@ async function getAccessToken() {
 
     return accessToken;
 }
-
 
 // Search IGDB API for games
 async function searchGames(title) {
@@ -262,42 +254,152 @@ app.get("/api/search", async (req, res) => {
 // READ: Retrieve user's saved games
 app.get("/api/library", requireAuth, async (req, res) => {
 
-});
+    const userId = req.session.userId;
 
+    try {
+        const sql = `SELECT library.id,
+        				games.igdb_id,
+	                 	games.title,
+	                   	games.cover_url,
+	                   	games.genre,
+	                   	library.status,
+	                   	library.rating,
+	                   	library.notes,
+	                   	library.is_favorite
+	            	FROM library
+	            	JOIN games ON library.game_id = games.id
+	            	WHERE library.user_id = ?
+	            	ORDER BY games.title`;
+
+        const [rows] = await pool.query(sql, [userId]);
+
+        res.json(rows);
+
+    } catch (error) {
+        // console.error("Failed to retrieve library:", error.message);
+        res.status(500).json({
+            error: "Failed to retrieve library."
+        });
+    }
+});
 
 // CREATE: Add game to user's library
 app.post("/api/library", requireAuth, async (req, res) => {
 
-});
+    const userId = req.session.userId;
+    const { igdb_id, title, cover_url, genre } = req.body;
 
+    // check if game already in library before adding
+    try {
+        let sql = `INSERT INTO games (igdb_id, title, cover_url, genre)
+                   VALUES (?, ?, ?, ?)
+                   ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)`;
+
+        const [gameResult] = await pool.query(sql, [
+            igdb_id,
+            title,
+            cover_url ?? null,
+            genre ?? null
+        ]);
+
+        const gameId = gameResult.insertId;
+        sql = `INSERT INTO library (user_id, game_id)
+               VALUES (?, ?)`;
+
+        const [result] = await pool.query(sql, [userId, gameId]);
+
+        res.status(201).json({
+            message: "Game added to library.",
+            id: result.insertId
+        });
+
+    } catch (error) {
+        if (error.code === "ER_DUP_ENTRY") {
+            return res.status(409).json({
+                error: "Game already exists in your library."
+            });
+        }
+        // console.error("Failed to add game:", error.message);
+        res.status(500).json({ error: "Failed to add game." });
+    }
+});
 
 // UPDATE: Modify rating, notes, favorite status
 app.put("/api/library/:id", requireAuth, async (req, res) => {
 
-});
+    const userId = req.session.userId;
+    const libraryId = req.params.id;
 
+    const { status, rating, notes, is_favorite } = req.body;
+
+    try {
+        const sql = `UPDATE library
+                     SET status = ?,
+                         rating = ?,
+                         notes = ?,
+                         is_favorite = ?
+                     WHERE id = ? AND user_id = ?`;
+
+        await pool.query(sql, [
+            status,
+            rating,
+            notes,
+            is_favorite,
+            libraryId,
+            userId
+        ]);
+
+        res.json({ message: "Library entry updated." });
+
+    } catch (error) {
+
+        // console.error("Failed to update game:", error.message);
+        res.status(500).json({ error: "Failed to update game." });
+    }
+});
 
 // DELETE: Remove game from user's library
 app.delete("/api/library/:id", requireAuth, async (req, res) => {
 
-});
+    const userId = req.session.userId;
+    const libraryId = req.params.id;
 
+    try {
+        const sql = `DELETE FROM library
+                     WHERE id = ? AND user_id = ?`;
+
+        await pool.query(sql, [libraryId, userId]);
+
+        res.json({ message: "Game removed from library." });
+
+    } catch (error) {
+        // console.error(error.message);
+        res.status(500).json({ error: "Failed to remove game." });
+    }
+});
 
 // ========================================
 // Page Routes - Grayson
 // ========================================
 
-// TODO: Page Routs will be implemented here
+// Home
+app.get("/", (req, res) => {
+    res.render("index");
+});
 
+// search page
+app.get("/search", (req, res) => {
+    res.render("search");
+});
 
+// user library
+app.get("/library", requireAuth, (req, res) => {
+    res.render("library");
+});
 
 // ========================================
 // Temp Testing Functions
 // ========================================
-// Temporary home page
-app.get("/", (req, res) => {
-    res.send("Game Vault is under development.");
-});
 
 // Test IGDB Auth
 // getAccessToken()
