@@ -19,13 +19,19 @@
                     <p class="auth-error"><%= registerError %></p>
                 <% } %>
 
-                <form action="/register" method="POST" class="auth-form">
+                <form action="/register" method="POST" class="auth-form" id="registerForm">
                     <label>Username
-                        <input type="text" name="username" minlength="3" maxlength="50" required>
+                        <input type="text" name="username" id="username" minlength="3" maxlength="50" required>
+                        <span id="usernameError" class="error-message"></span>
                     </label>
 
                     <label>Password
-                        <input type="password" name="password" minlength="8" required>
+                        <input type="password" name="password" id="password" minlength="8" required>
+                    </label>
+
+                    <label>Confirm Password
+                        <input type="password" id="passwordAgain" minlength="8" required>
+                        <span id="passwordError" class="error-message"></span>
                     </label>
 
                     <button type="submit">Register</button>
@@ -37,5 +43,7 @@
             </div>
         </div>
     </main>
+
+    <script src="/js/register.js"></script>
 </body>
 </html>

@@ -58,7 +58,7 @@ function makeResultCard(game) {
   card.className = "game-card";
 
   let cover = document.createElement("img");
-  cover.src = game.cover_url || "/img/no-cover.png";
+  cover.src = bigCover(game.cover_url);
   cover.alt = game.title;
 
   let name = document.createElement("h3");
@@ -98,7 +98,7 @@ async function saveGame(game, saveBtn) {
       saveBtn.textContent = "Already in your library";
     } else if (response.status == 401) {
       saveBtn.disabled = false;
-      saveBtn.textContent = "Pick a username first";
+      saveBtn.textContent = "Log in first to save games";
     } else {
       throw new Error("save failed");
     }
@@ -106,4 +106,12 @@ async function saveGame(game, saveBtn) {
     saveBtn.disabled = false;
     saveBtn.textContent = "Didn't save, try again";
   }
+}
+
+// igdb gives us the tiny 90px thumbnail, swapping the size in the url gets the bigger cover
+function bigCover(url) {
+  if (!url) {
+    return "/img/no-cover.png";
+  }
+  return url.replace("t_thumb", "t_cover_big");
 }
