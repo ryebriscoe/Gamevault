@@ -46,6 +46,14 @@ async function loadLibrary() {
   }
   document.querySelector("#favoritesOnly").checked = localStorage.getItem("favoritesOnly") == "true";
 
+  // the sidebar links add ?status= or ?favorites=true to the url, those win over the saved filters
+  let params = new URLSearchParams(window.location.search);
+  if (statuses.includes(params.get("status")) || params.get("favorites") == "true") {
+    document.querySelector("#genreFilter").value = "";
+    document.querySelector("#statusFilter").value = params.get("status") || "";
+    document.querySelector("#favoritesOnly").checked = params.get("favorites") == "true";
+  }
+
   showLibrary();
 }
 
@@ -134,15 +142,18 @@ function makeLibraryCard(game) {
   card.className = "game-card";
 
   let cover = document.createElement("img");
-  cover.src = game.cover_url || "/img/no-cover.png";
+  cover.src = bigCover(game.cover_url);
   cover.alt = game.title;
 
   let name = document.createElement("h3");
   name.textContent = game.is_favorite ? `★ ${game.title}` : game.title;
 
+  // same blue status tag grayson used on the home page
   let status = document.createElement("p");
-  status.className = "status";
-  status.textContent = game.status || "Want to Play";
+  let statusLabel = document.createElement("span");
+  statusLabel.className = "status-label";
+  statusLabel.textContent = game.status || "Want to Play";
+  status.appendChild(statusLabel);
 
   let details = document.createElement("p");
   details.textContent = `${game.genre || "Unknown genre"} | Rating: ${game.rating ? game.rating + "/5" : "not rated yet"}`;
@@ -177,18 +188,22 @@ function makeLibraryCard(game) {
 
 // fills the edit form with what's already saved so the user just changes what they want
 function openEditForm(game) {
-  document.querySelector("#editTitle").textContent = `Editing ${game.title}`;
+  let editSection = document.querySelector("#editSection");
+  document.querySelector("#editTitle").textContent = game.title;
   document.querySelector("#editId").value = game.id;
   document.querySelector("#editStatus").value = game.status || "Want to Play";
   document.querySelector("#editRating").value = game.rating || "";
   document.querySelector("#editNotes").value = game.notes || "";
   document.querySelector("#editFavorite").checked = game.is_favorite;
   document.querySelector("#editError").textContent = "";
-  document.querySelector("#editSection").style.display = "block";
+  editSection.hidden = false;
+
+  // the form is under all the games so jump down to it
+  editSection.scrollIntoView({ behavior: "smooth" });
 }
 
 function closeEditForm() {
-  document.querySelector("#editSection").style.display = "none";
+  document.querySelector("#editSection").hidden = true;
 }
 
 async function saveChanges(event) {
@@ -206,6 +221,11 @@ async function saveChanges(event) {
   // rating can be left blank now since a Want to Play game hasn't been played yet
   let rating = ratingValue == "" ? null : Number(ratingValue);
 
+  // blank notes get saved as null so the game doesn't show up on the reviews page with nothing in it
+  if (notes == "") {
+    notes = null;
+  }
+
   if (!statuses.includes(status)) {
     error.textContent = "Pick a status";
     return;
@@ -214,7 +234,7 @@ async function saveChanges(event) {
     error.textContent = "Pick a rating from 1 to 5 or leave it blank";
     return;
   }
-  if (notes.length > 300) {
+  if (notes != null && notes.length > 300) {
     error.textContent = `Notes can be up to 300 characters (you have ${notes.length})`;
     return;
   }
@@ -225,6 +245,10 @@ async function saveChanges(event) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ status: status, rating: rating, notes: notes, is_favorite: isFavorite })
     });
+    if (response.status == 401) {
+      error.textContent = "You got logged out, log in again to save this";
+      return;
+    }
     if (!response.ok) {
       throw new Error("update failed");
     }
@@ -264,4 +288,12 @@ async function removeGame(game) {
   library = library.filter(entry => entry.id != game.id);
   fillGenreMenu();
   showLibrary();
+}
+
+// igdb gives us the tiny 90px thumbnail, swapping the size in the url gets the bigger cover
+function bigCover(url) {
+  if (!url) {
+    return "/img/no-cover.png";
+  }
+  return url.replace("t_thumb", "t_cover_big");
 }
