@@ -3,17 +3,39 @@
 <head>
     <meta charset="utf-8">
     <title>Game Vault | Register</title>
+    <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
-    <h1>Register</h1>
-    <% if (registerError) { %>
-        <p><%= registerError %></p>
-    <% } %>
-    <form action="/register" method="POST">
-        <label>Username <input type="text" name="username" minlength="3" maxlength="50" required></label>
-        <label>Password <input type="password" name="password" minlength="8" required></label>
-        <button type="submit">Register</button>
-    </form>
-    <p><a href="/login">Already have an account? Log in</a></p>
+<body class="auth-page">
+    <main class="auth-container">
+        <div class="auth-content">
+            <a href="/" class="auth-logo">
+                <img src="/img/gamevault-logo.png" alt="GameVault Logo">
+            </a>
+
+            <div class="auth-card">
+                <h1>Register</h1>
+
+                <% if (registerError) { %>
+                    <p class="auth-error"><%= registerError %></p>
+                <% } %>
+
+                <form action="/register" method="POST" class="auth-form">
+                    <label>Username
+                        <input type="text" name="username" minlength="3" maxlength="50" required>
+                    </label>
+
+                    <label>Password
+                        <input type="password" name="password" minlength="8" required>
+                    </label>
+
+                    <button type="submit">Register</button>
+                </form>
+
+                <p class="auth-switch">
+                    <a href="/login">Already have an account? Log in</a>
+                </p>
+            </div>
+        </div>
+    </main>
 </body>
 </html>

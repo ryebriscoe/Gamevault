@@ -894,3 +894,139 @@ button:disabled {
         padding: 7px;
     }
 }
+
+
+/* Login and Register */
+
+.auth-page {
+    margin: 0;
+    min-height: 100vh;
+    background: #f5f7fb;
+    color: #172033;
+}
+
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 400px;
+    padding: 35px;
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 10px;
+    box-sizing: border-box;
+}
+
+.auth-card h1 {
+    text-align: center;
+    color: #17263b;
+    margin-top: 0;
+    margin-bottom: 25px;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.auth-form label {
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.auth-form input {
+    display: block;
+    width: 100%;
+    padding: 11px;
+    margin-top: 7px;
+    margin-bottom: 10px;
+    border: 1px solid #cbd5e1;
+    border-radius: 6px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.auth-form input:focus {
+    outline: none;
+    border-color: #087BFF;
+}
+
+.auth-form button {
+    padding: 12px;
+    margin-top: 8px;
+    background: #087BFF;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.auth-form button:hover {
+    background: #0066DD;
+}
+
+.auth-error {
+    padding: 10px;
+    background: #fee2e2;
+    color: #b91c1c;
+    border-radius: 6px;
+    font-size: 14px;
+}
+
+.auth-switch {
+    margin-top: 22px;
+    text-align: center;
+    font-size: 14px;
+}
+
+.auth-switch a {
+    color: #087BFF;
+    text-decoration: none;
+}
+
+.auth-switch a:hover {
+    text-decoration: underline;
+}
+
+@media (max-width: 480px) {
+    .auth-card {
+        padding: 25px;
+    }
+}
+
+/* Authentication page logo */
+
+.auth-logo {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #17263b;
+    border-radius: 10px;
+    padding: 12px;
+    margin-bottom: 25px;
+}
+
+.auth-logo img {
+    width: 260px;
+    max-height: 110px;
+    object-fit: contain;
+}
+
+.auth-content {
+    width: 100%;
+    max-width: 400px;
+}
+
+.auth-card {
+    width: 100%;
+}

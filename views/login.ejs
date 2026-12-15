@@ -3,17 +3,39 @@
 <head>
     <meta charset="utf-8">
     <title>Game Vault | Log In</title>
+    <link rel="stylesheet" href="/css/styles.css">
 </head>
-<body>
-    <h1>Log In</h1>
-    <% if (loginError) { %>
-        <p><%= loginError %></p>
-    <% } %>
-    <form action="/login" method="POST">
-        <label>Username <input type="text" name="username" required></label>
-        <label>Password <input type="password" name="password" required></label>
-        <button type="submit">Log In</button>
-    </form>
-    <p><a href="/register">Create an account</a></p>
+<body class="auth-page">
+    <main class="auth-container">
+        <div class="auth-content">
+            <a href="/" class="auth-logo">
+                <img src="/img/gamevault-logo.png" alt="GameVault Logo">
+            </a>
+
+            <div class="auth-card">
+                <h1>Log In</h1>
+
+                <% if (loginError) { %>
+                    <p class="auth-error"><%= loginError %></p>
+                <% } %>
+
+                <form action="/login" method="POST" class="auth-form">
+                    <label>Username
+                        <input type="text" name="username" required>
+                    </label>
+
+                    <label>Password
+                        <input type="password" name="password" required>
+                    </label>
+
+                    <button type="submit">Log In</button>
+                </form>
+
+                <p class="auth-switch">
+                    <a href="/register">Create an account</a>
+                </p>
+            </div>
+        </div>
+    </main>
 </body>
 </html>
