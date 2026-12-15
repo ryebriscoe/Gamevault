@@ -1,0 +1,168 @@
+
+<%- include('partials/header') %>
+
+<main class="library-container">
+
+    <section class="library-header">
+
+        <h1>My Game Library</h1>
+
+        <p>
+            Manage your saved games, ratings, favorites,
+            and progress.
+        </p>
+
+    </section>
+
+
+    <section class="filters">
+
+        <div class="filter-group">
+
+            <label for="genreFilter">Filter by Genre</label>
+
+            <select id="genreFilter">
+                <option value="">All Genres</option>
+            </select>
+
+        </div>
+
+
+        <div class="filter-group">
+
+            <label for="statusFilter">Filter by Status</label>
+
+            <select id="statusFilter">
+            </select>
+
+        </div>
+
+
+        <label class="favorite-filter">
+
+            <input
+                type="checkbox"
+                id="favoritesOnly"
+            >
+
+            Favorites Only
+
+        </label>
+
+    </section>
+
+
+    <p id="libraryMessage" class="library-message"></p>
+
+
+    <section class="library-section">
+
+        <div id="libraryList" class="game-grid">
+
+
+        </div>
+
+    </section>
+
+
+    <section id="editSection" class="edit-section" hidden>
+
+        <h2>Edit Game</h2>
+
+        <h3 id="editTitle"></h3>
+
+
+        <form id="editForm">
+
+            <input
+                type="hidden"
+                id="editId"
+            >
+
+
+            <div class="form-group">
+
+                <label for="editRating">Rating</label>
+
+                <select id="editRating">
+
+                    <option value="">No rating</option>
+
+                    <option value="1">1 Star</option>
+                    <option value="2">2 Stars</option>
+                    <option value="3">3 Stars</option>
+                    <option value="4">4 Stars</option>
+                    <option value="5">5 Stars</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="editNotes">Notes</label>
+
+                <textarea
+                    id="editNotes"
+                    maxlength="300"
+                    placeholder="Write your thoughts about this game..."
+                ></textarea>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="editStatus">Status</label>
+
+                <select id="editStatus">
+                </select>
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label class="favorite-checkbox">
+
+                    <input
+                        type="checkbox"
+                        id="editFavorite"
+                    >
+
+                    Favorite
+
+                </label>
+
+            </div>
+
+
+            <p id="editError" class="error-message"></p>
+
+
+            <div class="edit-buttons">
+
+                <button type="submit" class="btn btn-primary">
+                    Save Changes
+                </button>
+
+                <button
+                    type="button"
+                    id="cancelEdit"
+                    class="btn btn-secondary"
+                >
+                    Cancel
+                </button>
+
+            </div>
+
+        </form>
+
+    </section>
+
+</main>
+
+<script src="/js/library.js"></script>
+
+<%- include('partials/footer') %>
