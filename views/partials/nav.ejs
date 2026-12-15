@@ -1,0 +1,37 @@
+
+<header class="navbar">
+    <div class="navbar-container">
+
+       
+        <a href="/" class="logo">
+            <img
+                src="/img/gamevault-logo.png"
+                alt="GameVault"
+            >
+        </a>
+
+       
+        <nav class="nav-links">
+            <a href="/">Home</a>
+            <a href="/search">Discover</a>
+            <a href="/library">My Library</a>
+            <a href="/reviews">Reviews</a>
+        </nav>
+
+     
+        <div class="navbar-user">
+
+            <span class="user-greeting">
+                Hi, <%= username %>
+            </span>
+
+            <form action="/logout" method="POST" class="logout-form">
+                <button type="submit" class="nav-logout">
+                    Log Out
+                </button>
+            </form>
+
+        </div>
+
+    </div>
+</header>

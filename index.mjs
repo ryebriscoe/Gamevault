@@ -277,15 +277,161 @@ app.delete("/api/library/:id", async (req, res) => {
 
 // TODO: Page Routs will be implemented here
 
+// Home page
+// app.get("/", (req, res) => {
+//     if (!req.session.authenticated) {
+//         return res.redirect("/login");
+//     }
+
+//     res.render("home", {
+//         username: req.session.username
+//     });
+// });
+
+// Home Page
+// Home dashboard
+app.get("/", async (req, res) => {
+
+    try {
+
+        const userId = req.session.userId;
+
+        // Get dashboard statistics
+        const [stats] = await pool.query(`
+            SELECT
+                COUNT(*) AS totalGames,
+                SUM(status = 'Playing') AS playing,
+                SUM(status = 'Completed') AS completed,
+                SUM(is_favorite = 1) AS favorites
+            FROM library
+            WHERE user_id = ?
+        `, [userId]);
+
+
+        // Get currently playing games
+        const [currentlyPlaying] = await pool.query(`
+            SELECT
+                l.id,
+                g.title,
+                g.cover_url,
+                g.genre,
+                l.rating
+            FROM library l
+            JOIN games g ON l.game_id = g.id
+            WHERE l.user_id = ?
+            AND l.status = 'Playing'
+            ORDER BY l.id DESC
+            LIMIT 3
+        `, [userId]);
+
+
+        // Get user's games
+        const [myGames] = await pool.query(`
+            SELECT
+                l.id,
+                g.title,
+                g.cover_url,
+                g.genre,
+                l.status,
+                l.rating,
+                l.is_favorite
+            FROM library l
+            JOIN games g ON l.game_id = g.id
+            WHERE l.user_id = ?
+            ORDER BY l.id DESC
+            LIMIT 5
+        `, [userId]);
+
+
+        // Get latest reviews
+        const [latestReviews] = await pool.query(`
+            SELECT
+                g.title,
+                g.cover_url,
+                l.rating,
+                l.notes
+            FROM library l
+            JOIN games g ON l.game_id = g.id
+            WHERE l.user_id = ?
+            AND (l.rating IS NOT NULL OR l.notes IS NOT NULL)
+            ORDER BY l.id DESC
+            LIMIT 3
+        `, [userId]);
+
+
+        res.render("home", {
+            username: req.session.username,
+            stats: stats[0],
+            currentlyPlaying,
+            myGames,
+            latestReviews
+        });
+
+    } catch (error) {
+
+        console.error("Dashboard error:", error.message);
+        res.status(500).send("Unable to load dashboard");
+
+    }
+
+});
+
+// Search page
+app.get("/search", (req, res) => {
+    res.render("search", { username: req.session.username });
+});
+
+// Library page
+app.get("/library", requireAuth, (req, res) => {
+    res.render("library", { username: req.session.username });
+});
+
+// Reviews page
+app.get("/reviews", async (req, res) => {
+
+    try {
+
+        const userId = req.session.userId;
+
+        const [reviews] = await pool.query(`
+            SELECT
+                l.id,
+                g.title,
+                g.cover_url,
+                g.genre,
+                l.rating,
+                l.notes,
+                l.is_favorite,
+                l.status
+            FROM library l
+            JOIN games g ON l.game_id = g.id
+            WHERE l.user_id = ?
+            AND (l.rating IS NOT NULL OR l.notes IS NOT NULL)
+            ORDER BY l.id DESC
+        `, [userId]);
+
+        res.render("reviews", {
+            username: req.session.username,
+            reviews: reviews
+        });
+
+    } catch (error) {
+
+        console.error("Reviews page error:", error.message);
+        res.status(500).send("Unable to load reviews");
+
+    }
+
+});
 
 
 // ========================================
 // Temp Testing Functions
 // ========================================
 // Temporary home page
-app.get("/", (req, res) => {
-    res.send("Game Vault is under development.");
-});
+// app.get("/", (req, res) => {
+//     res.send("Game Vault is under development.");
+// });
 
 // Test IGDB Auth
 // getAccessToken()
