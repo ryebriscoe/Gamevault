@@ -1,0 +1,57 @@
+<%- include('partials/header') %>
+
+<main class="search-container">
+
+    <section class="search-header">
+
+        <h1 id="discoverGames">Discover Games</h1>
+
+        <p>
+            Search for video games and add them
+            to your library.
+        </p>
+
+    </section>
+
+
+    <section class="search-section">
+
+        <form id="searchForm">
+
+            <input
+                type="text"
+                id="gameTitle"
+                placeholder="Search for games..."
+                minlength="1"
+                maxlength="150"
+                required
+            >
+
+            <button type="submit" class="btn btn-primary">
+                Search
+            </button>
+
+        </form>
+
+        <p id="searchError" class="error-message"></p>
+
+    </section>
+
+
+    <section class="search-results">
+
+        <h2>Search Results</h2>
+
+        <div id="results" class="game-grid">
+
+          
+
+        </div>
+
+    </section>
+
+</main>
+
+<script src="/js/search.js"></script>
+
+<%- include('partials/footer') %>

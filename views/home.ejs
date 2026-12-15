@@ -1,0 +1,204 @@
+
+<%- include('partials/header') %>
+
+<main class="home-container">
+
+    <section class="home-header">
+        <h1>Welcome back, <%= username %>!</h1>
+
+        <p>
+            Track your games, write reviews,
+            and build your collection.
+        </p>
+    </section>
+
+
+    <section class="dashboard-stats">
+
+        <div class="stat-card">
+            <h3>Total Games</h3>
+            <p><%= stats.totalGames %></p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Playing</h3>
+            <p><%= stats.playing || 0 %></p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Completed</h3>
+            <p><%= stats.completed || 0 %></p>
+        </div>
+
+        <div class="stat-card">
+            <h3>Favorites</h3>
+            <p><%= stats.favorites || 0 %></p>
+        </div>
+
+    </section>
+
+
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <h2>Currently Playing</h2>
+            <a href="/library">View All →</a>
+        </div>
+
+        <div class="dashboard-game-grid">
+
+            <% if (currentlyPlaying.length === 0) { %>
+
+                <p>You aren't playing any games right now.</p>
+
+            <% } %>
+
+            <% currentlyPlaying.forEach(game => { %>
+
+                <div class="dashboard-game-card">
+
+                    <img
+                        src="<%= game.cover_url || '/img/no-cover.png' %>"
+                        alt="<%= game.title %>"
+                    >
+
+                    <div class="game-info">
+                        <h3><%= game.title %></h3>
+                        <p><%= game.genre || 'Unknown genre' %></p>
+                    </div>
+
+                </div>
+
+            <% }) %>
+
+        </div>
+
+    </section>
+
+
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <h2>My Games</h2>
+            <a href="/library">View All →</a>
+        </div>
+
+        <div class="dashboard-table-container">
+
+            <table class="dashboard-table">
+
+                <thead>
+                    <tr>
+                        <th>Game</th>
+                        <th>Status</th>
+                        <th>Rating</th>
+                        <th>Favorite</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    <% if (myGames.length === 0) { %>
+
+                        <tr>
+                            <td colspan="4">
+                                Your library is empty.
+                            </td>
+                        </tr>
+
+                    <% } %>
+
+                    <% myGames.forEach(game => { %>
+
+                        <tr>
+                            <td>
+                                <div class="table-game">
+
+                                    <img
+                                        src="<%= game.cover_url || '/img/no-cover.png' %>"
+                                        alt="<%= game.title %>"
+                                    >
+
+                                    <span><%= game.title %></span>
+
+                                </div>
+                            </td>
+
+                            <td>
+                                <span class="status-label">
+                                    <%= game.status %>
+                                </span>
+                            </td>
+
+                            <td>
+                                <%= game.rating ? game.rating + '/5' : 'Not rated' %>
+                            </td>
+
+                            <td>
+                                <%= game.is_favorite ? '★' : '☆' %>
+                            </td>
+                        </tr>
+
+                    <% }) %>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+
+    <section class="dashboard-section">
+
+        <div class="section-heading">
+            <h2>Latest Reviews</h2>
+            <a href="/library">View All →</a>
+        </div>
+
+        <div class="reviews-grid">
+
+            <% if (latestReviews.length === 0) { %>
+
+                <p>You haven't reviewed any games yet.</p>
+
+            <% } %>
+
+            <% latestReviews.forEach(review => { %>
+
+                <div class="review-card">
+
+                    <img
+                        src="<%= review.cover_url || '/img/no-cover.png' %>"
+                        alt="<%= review.title %>"
+                    >
+
+                    <div class="review-info">
+
+                        <h3><%= review.title %></h3>
+
+                        <p class="review-rating">
+                            <%= '★'.repeat(review.rating || 0) %><%= '☆'.repeat(5 - (review.rating || 0)) %>
+                        </p>
+
+                        <p>
+                            <%= review.notes || 'No written review yet.' %>
+                        </p>
+
+                    </div>
+
+                </div>
+
+            <% }) %>
+
+        </div>
+
+    </section>
+
+</main>
+
+<%- include('partials/footer') %>

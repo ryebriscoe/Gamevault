@@ -1,0 +1,82 @@
+
+<%- include('partials/header') %>
+
+<main class="library-container">
+
+    <section class="library-header">
+
+        <h1>My Reviews</h1>
+
+        <p>
+            View your game ratings, thoughts,
+            and personal reviews.
+        </p>
+
+    </section>
+
+    <section class="reviews-grid">
+
+        <% if (reviews.length === 0) { %>
+
+            <p>You haven't reviewed any games yet.</p>
+
+            <a href="/library">Go to My Library</a>
+
+        <% } %>
+
+        <% reviews.forEach(review => { %>
+
+            <div class="review-card">
+
+                <img
+                    src="<%= review.cover_url || '/img/no-cover.png' %>"
+                    alt="<%= review.title %>"
+                >
+
+                <div class="review-info">
+
+                    <h2><%= review.title %></h2>
+
+                    <p class="review-genre">
+                        <%= review.genre || 'Unknown genre' %>
+                    </p>
+
+                    <p class="review-rating">
+
+                        <% if (review.rating) { %>
+
+                            <%= '★'.repeat(review.rating) %><%= '☆'.repeat(5 - review.rating) %>
+
+                        <% } else { %>
+
+                            Not rated yet
+
+                        <% } %>
+
+                    </p>
+
+                    <p class="review-status">
+                        Status: <%= review.status %>
+                    </p>
+
+                    <p class="review-notes">
+                        <%= review.notes || 'No written review yet.' %>
+                    </p>
+
+                    <% if (review.is_favorite) { %>
+                        <span class="favorite-label">
+                            ★ Favorite
+                        </span>
+                    <% } %>
+
+                </div>
+
+            </div>
+
+        <% }) %>
+
+    </section>
+
+</main>
+
+<%- include('partials/footer') %>
