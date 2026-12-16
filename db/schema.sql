@@ -43,11 +43,11 @@ INSERT INTO users (username, password_hash) VALUES
   ('grayson', '$2b$10$vTkanZQ06fgEQrbtRY.67OdqWzbIigoTsZDrSq9h6vjRf3ugqmo8C');
 
 INSERT INTO games (igdb_id, title, cover_url, genre) VALUES
-  (119133, 'Elden Ring', NULL, 'Role-playing (RPG)'),
-  (119171, 'Baldur''s Gate 3', NULL, 'Role-playing (RPG)'),
-  (119388, 'The Legend of Zelda: Tears of the Kingdom', NULL, 'Adventure'),
-  (25076, 'Red Dead Redemption 2', NULL, 'Shooter'),
-  (112875, 'God of War Ragnarok', NULL, 'Adventure');
+  (119133, 'Elden Ring', 'https://images.igdb.com/igdb/image/upload/t_thumb/co4jni.jpg', 'Role-playing (RPG)'),
+  (119171, 'Baldur''s Gate 3', 'https://images.igdb.com/igdb/image/upload/t_thumb/co670h.jpg', 'Role-playing (RPG)'),
+  (119388, 'The Legend of Zelda: Tears of the Kingdom', 'https://images.igdb.com/igdb/image/upload/t_thumb/co5vmg.jpg', 'Adventure'),
+  (25076, 'Red Dead Redemption 2', 'https://images.igdb.com/igdb/image/upload/t_thumb/co1q1f.jpg', 'Shooter'),
+  (112875, 'God of War Ragnarok', 'https://images.igdb.com/igdb/image/upload/t_thumb/coba3d.jpg', 'Adventure');
 
 INSERT INTO library (user_id, game_id, status, rating, notes, is_favorite) VALUES
   (1, 1, 'Playing', 5, 'Best open world I have played.', 1),

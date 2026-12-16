@@ -293,7 +293,9 @@ app.post("/api/library", requireAuth, async (req, res) => {
     try {
         let sql = `INSERT INTO games (igdb_id, title, cover_url, genre)
                    VALUES (?, ?, ?, ?)
-                   ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id)`;
+                   ON DUPLICATE KEY UPDATE id = LAST_INSERT_ID(id),
+                       cover_url = COALESCE(cover_url, VALUES(cover_url)),
+                       genre = COALESCE(genre, VALUES(genre))`;
 
         const [gameResult] = await pool.query(sql, [
             igdb_id,
